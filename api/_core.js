@@ -48,9 +48,9 @@ export const CHANNELS = [
   { chno: 57, name: "Win Sports +", group: "Deportes", logo: "https://upload.wikimedia.org/wikipedia/commons/0/07/Win_Sports_logo.svg", slug: "winplus", directUrl: "http://45.185.163.75:8000/play/a04m/index.m3u8" },
   { chno: 58, name: "Win Sports (SD 480p)", group: "Deportes", logo: "https://upload.wikimedia.org/wikipedia/commons/0/07/Win_Sports_logo.svg", slug: "winsports", directUrl: "http://45.185.163.75:8000/play/a04m/index.m3u8" },
   { chno: 59, name: "Tigo Sports Bolivia (720p)", group: "Deportes", logo: "https://upload.wikimedia.org/wikipedia/commons/e/eb/DSPORTS_logo.png", directUrl: "http://186.33.57.100:8000/play/a27r/index.m3u8" },
-  { chno: 60, name: "FOX Sports 1 (Señal México HD)", group: "Deportes", logo: "https://upload.wikimedia.org/wikipedia/commons/2/22/Fox_Sports_logo.svg", slug: "foxsports1" },
-  { chno: 61, name: "FOX Sports 2 (Señal México HD)", group: "Deportes", logo: "https://upload.wikimedia.org/wikipedia/commons/2/22/Fox_Sports_logo.svg", slug: "foxsports2" },
-  { chno: 62, name: "FOX Sports 3 (Señal México HD)", group: "Deportes", logo: "https://upload.wikimedia.org/wikipedia/commons/2/22/Fox_Sports_logo.svg", slug: "foxsports3" },
+  { chno: 60, name: "FOX Sports (Argentina 1080p)", group: "Deportes", logo: "https://upload.wikimedia.org/wikipedia/commons/2/22/Fox_Sports_logo.svg", slug: "foxsports1", directPreferred: true, directUrl: "http://45.184.109.10/live/69393EAE6ADBC65A68F942022362A202/1552.m3u8" },
+  { chno: 61, name: "FOX Sports 2 (Señal SD 540p)", group: "Deportes", logo: "https://upload.wikimedia.org/wikipedia/commons/2/22/Fox_Sports_logo.svg", slug: "foxsports2" },
+  { chno: 62, name: "FOX Sports 3 (Señal SD 540p)", group: "Deportes", logo: "https://upload.wikimedia.org/wikipedia/commons/2/22/Fox_Sports_logo.svg", slug: "foxsports3" },
   { chno: 63, name: "DAZN (En Vivo)", group: "Deportes", logo: "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/international/dazn-int.png", logoVersion: "dazn-1", slug: "dazn" },
   { chno: 64, name: "Capo Deportes (En Vivo)", group: "Deportes", logo: "https://upload.wikimedia.org/wikipedia/commons/e/eb/DSPORTS_logo.png", slug: "capodeportes" },
   { chno: 66, name: "Disney+ Eventos 1 (ESPN en Disney+)", group: "Deportes", logo: "https://upload.wikimedia.org/wikipedia/commons/2/2f/ESPN_wordmark.svg", slug: "disney1", directUrl: "http://190.93.224.42/ESPN/index.m3u8" },
@@ -77,7 +77,7 @@ export const CHANNELS = [
   { chno: 81, name: "Sony Channel (HD)", group: "Series y Peliculas", logo: "https://upload.wikimedia.org/wikipedia/commons/7/75/Sony_Channel_logo.svg", directUrl: "http://190.93.224.42/SONY-CHANNEL/index.m3u8" },
   { chno: 82, name: "Star Channel (HD 1080p)", group: "Series y Peliculas", logo: "https://upload.wikimedia.org/wikipedia/commons/0/07/Star_Channel_2021.svg", directUrl: "http://15.204.246.24:8080/STARCHANNELHD/index.m3u8" },
   { chno: 83, name: "Warner Channel (HD 1080p)", group: "Series y Peliculas", logo: "https://upload.wikimedia.org/wikipedia/commons/3/36/Warner_Channel_2021.svg", directUrl: "http://15.204.246.24:8080/WarnerChannelHD/index.m3u8" },
-  { chno: 84, name: "Cinemax (SD 480p)", group: "Series y Peliculas", logo: "https://upload.wikimedia.org/wikipedia/commons/a/ab/Cinemax_logo_2016.svg", slug: "cinemax", directUrl: "http://45.185.163.75:8000/play/a014/index.m3u8" },
+  { chno: 84, name: "Cinemax (SD 480p)", group: "Series y Peliculas", logo: "https://upload.wikimedia.org/wikipedia/commons/a/ab/Cinemax_logo_2016.svg", slug: "cinemax", directPreferred: true, directUrl: "http://181.224.255.210:8001/play/a0mk/index.m3u8" },
   { chno: 85, name: "Golden (HD)", group: "Series y Peliculas", logo: "https://upload.wikimedia.org/wikipedia/commons/e/e9/Golden_Logo.png", directUrl: "http://190.93.224.42/GOLDEN/index.m3u8" },
   { chno: 86, name: "Golden Premiere HD", group: "Series y Peliculas", logo: "https://upload.wikimedia.org/wikipedia/commons/e/e9/Golden_Logo.png", slug: "golden-premier", directUrl: "http://45.185.163.75:8000/play/a0fv/index.m3u8" },
   { chno: 87, name: "Cinecanal (HD 1080p)", group: "Series y Peliculas", logo: "https://upload.wikimedia.org/wikipedia/commons/2/2a/Cinecanal_2016.svg", directUrl: "http://15.204.246.24:8080/CinecanalHD/index.m3u8" },
@@ -87,7 +87,7 @@ export const CHANNELS = [
 
   // ── Infantil ───────────────────────────────────────────────────────────────
   { chno: 91, name: "Cartoon Network (HD 720p)", group: "Infantil", logo: "https://upload.wikimedia.org/wikipedia/commons/8/80/Cartoon_Network_2010_logo.svg", directUrl: "https://cdnbarinas.tvzamora.com/cartoon_network/index.m3u8" },
-  { chno: 92, name: "Cartoonito (HD 1080p)", group: "Infantil", logo: "https://upload.wikimedia.org/wikipedia/commons/d/d4/Cartoonito_2021.svg", directUrl: "http://138.121.15.230:9002/CARTOONITO/index.m3u8" },
+  { chno: 92, name: "Cartoonito (SD 480p)", group: "Infantil", logo: "https://upload.wikimedia.org/wikipedia/commons/d/d4/Cartoonito_2021.svg", directUrl: "http://190.61.42.218:9000/play/a05r/index.m3u8" },
   { chno: 93, name: "Nickelodeon (HD)", group: "Infantil", logo: "https://upload.wikimedia.org/wikipedia/commons/7/7a/Nickelodeon_2009_logo.svg", directUrl: "http://190.93.224.42/NICK/index.m3u8" },
   { chno: 94, name: "Discovery Kids (HD)", group: "Infantil", logo: "https://upload.wikimedia.org/wikipedia/commons/e/e5/Discovery_Kids_2016.svg", directUrl: "http://38.224.231.176:8000/play/a01j/index.m3u8" },
   { chno: 95, name: "Disney Jr (HD 720p)", group: "Infantil", logo: "https://upload.wikimedia.org/wikipedia/commons/5/52/Disney_Junior_2011_logo.svg", directUrl: "http://181.78.14.26:4000/play/a073/index.m3u8" },
@@ -138,6 +138,7 @@ export const DIRECT_HLS_MAP = {
   espn5: "http://190.93.224.42/ESPN-5/index.m3u8",
   espn6: "http://190.93.224.42/ESPN-6/index.m3u8",
   espn7: "http://190.93.224.42/ESPN-7/index.m3u8",
+  foxsports1: "http://45.184.109.10/live/69393EAE6ADBC65A68F942022362A202/1552.m3u8",
   // DirecTV Sports / DSPORTS
   dsports: [
     "http://45.185.163.75:8000/play/a0hf/index.m3u8",
@@ -189,7 +190,7 @@ export const DIRECT_HLS_MAP = {
   "claro-sports": "http://45.185.163.75:8000/play/a07k/index.m3u8",
   clarosports: "http://45.185.163.75:8000/play/a07k/index.m3u8",
   "claro-sport": "http://45.185.163.75:8000/play/a07k/index.m3u8",
-  cinemax: "http://45.185.163.75:8000/play/a014/index.m3u8",
+  cinemax: "http://181.224.255.210:8001/play/a0mk/index.m3u8",
   "golden-premier": "http://45.185.163.75:8000/play/a0fv/index.m3u8",
   "star-channel": "http://45.185.163.75:8000/play/a0dm/index.m3u8",
   "warner-channel": "http://45.185.163.75:8000/play/a0dn/index.m3u8",
