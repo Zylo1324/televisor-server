@@ -1,202 +1,184 @@
 // api/_core.js — Core engine for M3U generation, scraping, and stream decoding
 
-import { waitUntil } from "@vercel/functions";
-
 const API_KEY_DEFAULT = process.env.API_KEY || "televisor2024";
 const UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
 
 // ─── Static Channel Catalog ──────────────────────────────────────────────────
 export const CHANNELS = [
   // ── Nacionales (Dial Chiclayo y Canales Peruanos) ───────────────────────────
-  { chno: 2, name: "Latina TV (HD 1080p - 16ms)", group: "Nacionales (Chiclayo)", logo: "https://upload.wikimedia.org/wikipedia/commons/2/2f/Latina_Televisi%C3%B3n_Peru_logo.svg", directUrl: "http://190.93.224.43/LATINA/index.m3u8" },
-  { chno: 3, name: "Movistar Deportes (HD)", group: "Deportes", logo: "https://upload.wikimedia.org/wikipedia/commons/e/ee/Movistar_Deportes_logo.png", slug: "movistardeportes", directUrl: "http://45.185.163.75:8000/play/a0i9/index.m3u8" },
-  { chno: 4, name: "América Televisión (HD 1080p - 16ms)", group: "Nacionales (Chiclayo)", logo: "https://upload.wikimedia.org/wikipedia/commons/4/47/America_Television_logo.png", directUrl: "http://190.93.224.43/AMERICA-TV/index.m3u8" },
-  { chno: 5, name: "Panamericana TV (HD - 16ms)", group: "Nacionales (Chiclayo)", logo: "https://upload.wikimedia.org/wikipedia/commons/e/ee/Panamericana_Television_logo.png", directUrl: "http://190.93.224.43/PANAMERICANA/index.m3u8" },
-  { chno: 6, name: "Exitosa TV (HD - 16ms)", group: "Nacionales (Chiclayo)", logo: "https://upload.wikimedia.org/wikipedia/commons/9/90/Corporacion_Universal.png", directUrl: "http://190.93.224.43/EXITOSA/index.m3u8" },
-  { chno: 7, name: "TV Perú (HD - 16ms)", group: "Nacionales (Chiclayo)", logo: "https://upload.wikimedia.org/wikipedia/commons/1/11/TV_Per%C3%BA.svg", directUrl: "http://190.93.224.43/TV-PERU/index.m3u8" },
-  { chno: 8, name: "Nativa TV (HD - 16ms)", group: "Nacionales (Chiclayo)", logo: "https://upload.wikimedia.org/wikipedia/commons/0/07/USMP_TV.png", directUrl: "http://190.93.224.42/NATIVA-TV/index.m3u8" },
-  { chno: 9, name: "ATV (HD - 16ms)", group: "Nacionales (Chiclayo)", logo: "https://upload.wikimedia.org/wikipedia/commons/f/f4/ATV_logo.png", directUrl: "http://190.93.224.43/ATV/index.m3u8" },
-  { chno: 10, name: "ATV+ (HD - 16ms)", group: "Nacionales (Chiclayo)", logo: "https://upload.wikimedia.org/wikipedia/commons/f/f4/ATV_logo.png", directUrl: "http://190.93.224.43/ATV-PLUS/index.m3u8" },
-  { chno: 11, name: "Viva TV (HD - 16ms)", group: "Nacionales (Chiclayo)", logo: "https://upload.wikimedia.org/wikipedia/commons/f/f4/ATV_logo.png", directUrl: "http://190.93.224.43/VIVA-TV/index.m3u8" },
-  { chno: 12, name: "TV Perú Noticias (HD - 16ms)", group: "Nacionales (Chiclayo)", logo: "https://upload.wikimedia.org/wikipedia/commons/1/11/TV_Per%C3%BA.svg", directUrl: "http://190.93.224.43/TV-PERU-NOTICIAS/index.m3u8" },
-  { chno: 13, name: "Global Televisión (HD - 16ms)", group: "Nacionales (Chiclayo)", logo: "https://upload.wikimedia.org/wikipedia/commons/f/f4/ATV_logo.png", directUrl: "http://190.93.224.43/GLOBAL/index.m3u8" },
-  { chno: 14, name: "RPP Noticias (HD - 16ms)", group: "Nacionales (Chiclayo)", logo: "https://upload.wikimedia.org/wikipedia/commons/7/7b/RPP_Noticias_logo.png", directUrl: "http://190.93.224.43/RPP/index.m3u8" },
-  { chno: 15, name: "La Tele (HD - 16ms)", group: "Nacionales (Chiclayo)", logo: "https://upload.wikimedia.org/wikipedia/commons/f/f4/ATV_logo.png", directUrl: "http://190.93.224.43/LA-TELE/index.m3u8" },
-  { chno: 16, name: "Willax Televisión (HD - 16ms)", group: "Nacionales (Chiclayo)", logo: "https://upload.wikimedia.org/wikipedia/commons/4/42/Willax_logo.jpg", directUrl: "http://190.93.224.43/WILLAX/index.m3u8" },
-  { chno: 17, name: "ATV Sur (HD - 16ms)", group: "Nacionales (Chiclayo)", logo: "https://upload.wikimedia.org/wikipedia/commons/f/f4/ATV_logo.png", directUrl: "http://190.93.224.43/ATV-SUR/index.m3u8" },
-  { chno: 18, name: "Canal IPe (HD - 16ms)", group: "Nacionales (Chiclayo)", logo: "https://upload.wikimedia.org/wikipedia/commons/1/11/TV_Per%C3%BA.svg", directUrl: "http://190.93.224.43/IPE/index.m3u8" },
-  { chno: 19, name: "Justicia TV (HD - 16ms)", group: "Nacionales (Chiclayo)", logo: "https://upload.wikimedia.org/wikipedia/commons/1/11/TV_Per%C3%BA.svg", directUrl: "http://190.93.224.43/JUSTICIA-TV/index.m3u8" },
-  { chno: 21, name: "Bethel Televisión (HD - 16ms)", group: "Nacionales (Chiclayo)", logo: "https://upload.wikimedia.org/wikipedia/commons/4/4e/Bethel_Television_logo.png", directUrl: "http://190.93.224.43/BETHEL/index.m3u8" },
-  { chno: 33, name: "USMP TV (HD - 16ms)", group: "Nacionales (Chiclayo)", logo: "https://upload.wikimedia.org/wikipedia/commons/0/07/USMP_TV.png", directUrl: "http://190.93.224.43/USMP/index.m3u8" },
+  { chno: 2, name: "Latina TV (HD 1080p)", group: "Nacionales (Chiclayo)", logo: "https://upload.wikimedia.org/wikipedia/commons/2/2f/Latina_Televisi%C3%B3n_Peru_logo.svg", directUrl: "http://190.93.224.43/LATINA/index.m3u8" },
+  { chno: 3, name: "Movistar Deportes (SD 480p)", group: "Deportes", logo: "https://upload.wikimedia.org/wikipedia/commons/e/ee/Movistar_Deportes_logo.png", slug: "movistardeportes", directUrl: "http://45.185.163.75:8000/play/a0i9/index.m3u8" },
+  { chno: 4, name: "América Televisión (HD 1080p)", group: "Nacionales (Chiclayo)", logo: "https://upload.wikimedia.org/wikipedia/commons/4/47/America_Television_logo.png", directUrl: "http://190.93.224.42/AMERICA-TV/index.m3u8" },
+  { chno: 5, name: "Panamericana TV (HD)", group: "Nacionales (Chiclayo)", logo: "https://upload.wikimedia.org/wikipedia/commons/e/ee/Panamericana_Television_logo.png", directUrl: "http://190.93.224.43/PANAMERICANA/index.m3u8" },
+  { chno: 6, name: "Exitosa TV (HD)", group: "Nacionales (Chiclayo)", logo: "https://upload.wikimedia.org/wikipedia/commons/9/90/Corporacion_Universal.png", directUrl: "http://190.93.224.43/EXITOSA/index.m3u8" },
+  { chno: 7, name: "TV Perú (SD 480p)", group: "Nacionales (Chiclayo)", logo: "https://upload.wikimedia.org/wikipedia/commons/1/11/TV_Per%C3%BA.svg", directUrl: "http://190.93.224.42/TV-PERU/index.m3u8" },
+  { chno: 8, name: "Nativa TV (HD)", group: "Nacionales (Chiclayo)", logo: "https://upload.wikimedia.org/wikipedia/commons/0/07/USMP_TV.png", directUrl: "http://190.93.224.42/NATIVA-TV/index.m3u8" },
+  { chno: 9, name: "ATV (HD)", group: "Nacionales (Chiclayo)", logo: "https://upload.wikimedia.org/wikipedia/commons/f/f4/ATV_logo.png", directUrl: "http://190.93.224.42/ATV/index.m3u8" },
+  { chno: 10, name: "ATV+ (HD)", group: "Nacionales (Chiclayo)", logo: "https://upload.wikimedia.org/wikipedia/commons/f/f4/ATV_logo.png", directUrl: "http://190.93.224.42/ATV-PLUS/index.m3u8" },
+  { chno: 11, name: "Viva TV (HD)", group: "Nacionales (Chiclayo)", logo: "https://upload.wikimedia.org/wikipedia/commons/f/f4/ATV_logo.png", directUrl: "http://190.93.224.42/VIVA-TV/index.m3u8" },
+  { chno: 12, name: "TV Perú Noticias (HD)", group: "Nacionales (Chiclayo)", logo: "https://upload.wikimedia.org/wikipedia/commons/1/11/TV_Per%C3%BA.svg", directUrl: "http://190.93.224.42/TV-PERU-NOTICIAS/index.m3u8" },
+  { chno: 13, name: "Global Televisión (HD)", group: "Nacionales (Chiclayo)", logo: "https://upload.wikimedia.org/wikipedia/commons/f/f4/ATV_logo.png", directUrl: "http://190.93.224.43/GLOBAL/index.m3u8" },
+  { chno: 14, name: "RPP Noticias (HD)", group: "Nacionales (Chiclayo)", logo: "https://upload.wikimedia.org/wikipedia/commons/7/7b/RPP_Noticias_logo.png", directUrl: "http://190.93.224.43/RPP/index.m3u8" },
+  { chno: 15, name: "La Tele (HD)", group: "Nacionales (Chiclayo)", logo: "https://upload.wikimedia.org/wikipedia/commons/f/f4/ATV_logo.png", directUrl: "http://190.93.224.42/LA-TELE/index.m3u8" },
+  { chno: 16, name: "Willax Televisión (HD)", group: "Nacionales (Chiclayo)", logo: "https://upload.wikimedia.org/wikipedia/commons/4/42/Willax_logo.jpg", directUrl: "http://190.93.224.43/WILLAX/index.m3u8" },
+  { chno: 17, name: "ATV Sur (HD)", group: "Nacionales (Chiclayo)", logo: "https://upload.wikimedia.org/wikipedia/commons/f/f4/ATV_logo.png", directUrl: "http://190.93.224.42/ATV-SUR/index.m3u8" },
+  { chno: 18, name: "Canal IPe (SD 480p)", group: "Nacionales (Chiclayo)", logo: "https://upload.wikimedia.org/wikipedia/commons/1/11/TV_Per%C3%BA.svg", directUrl: "http://190.93.224.43/IPE/index.m3u8" },
+  { chno: 19, name: "Justicia TV (HD)", group: "Nacionales (Chiclayo)", logo: "https://upload.wikimedia.org/wikipedia/commons/1/11/TV_Per%C3%BA.svg", directUrl: "http://190.93.224.42/JUSTICIA-TV/index.m3u8" },
+  { chno: 21, name: "Bethel Televisión (HD)", group: "Nacionales (Chiclayo)", logo: "https://upload.wikimedia.org/wikipedia/commons/4/4e/Bethel_Television_logo.png", directUrl: "http://190.93.224.43/BETHEL/index.m3u8" },
+  { chno: 33, name: "USMP TV (HD)", group: "Nacionales (Chiclayo)", logo: "https://upload.wikimedia.org/wikipedia/commons/0/07/USMP_TV.png", directUrl: "http://190.93.224.42/USMP/index.m3u8" },
 
   // ── Deportes (Fútbol y Canales Deportivos) ──────────────────────────────────
-  { chno: 40, name: "Liga 1 MAX (HD 1080p 60fps - 16ms)", group: "Deportes", logo: "https://upload.wikimedia.org/wikipedia/commons/8/81/Liga1_peru_logo.png", directUrl: "http://190.93.224.43/LIGA-1-MAX/index.m3u8" },
-  { chno: 41, name: "Liga 1 MAX (Respaldo HD 1080p)", group: "Deportes", logo: "https://upload.wikimedia.org/wikipedia/commons/8/81/Liga1_peru_logo.png", directUrl: "http://190.93.224.43/LIGA-1-MAX/index.m3u8" },
-  { chno: 42, name: "ESPN (HD - 16ms)", group: "Deportes", logo: "https://upload.wikimedia.org/wikipedia/commons/2/2f/ESPN_wordmark.svg", directUrl: "http://190.93.224.43/ESPN/index.m3u8" },
-  { chno: 43, name: "ESPN 2 (HD - 16ms)", group: "Deportes", logo: "https://upload.wikimedia.org/wikipedia/commons/2/2f/ESPN_wordmark.svg", directUrl: "http://190.93.224.43/ESPN-2/index.m3u8" },
-  { chno: 44, name: "ESPN 3 (HD - 16ms)", group: "Deportes", logo: "https://upload.wikimedia.org/wikipedia/commons/2/2f/ESPN_wordmark.svg", directUrl: "http://190.93.224.43/ESPN-3/index.m3u8" },
-  { chno: 45, name: "FOX Sports 1 / ESPN 4 (HD 60fps - 16ms)", group: "Deportes", logo: "https://upload.wikimedia.org/wikipedia/commons/2/22/Fox_Sports_logo.svg", directUrl: "http://190.93.224.43/ESPN-4/index.m3u8" },
-  { chno: 46, name: "FOX Sports 2 / ESPN 5 (HD 60fps - 16ms)", group: "Deportes", logo: "https://upload.wikimedia.org/wikipedia/commons/2/22/Fox_Sports_logo.svg", directUrl: "http://190.93.224.43/ESPN-5/index.m3u8" },
-  { chno: 47, name: "FOX Sports 3 / ESPN 6 (HD 60fps - 16ms)", group: "Deportes", logo: "https://upload.wikimedia.org/wikipedia/commons/2/22/Fox_Sports_logo.svg", directUrl: "http://190.93.224.43/ESPN-6/index.m3u8" },
-  { chno: 48, name: "FOX Sports Premium / ESPN 7 (HD 60fps - 16ms)", group: "Deportes", logo: "https://upload.wikimedia.org/wikipedia/commons/2/22/Fox_Sports_logo.svg", directUrl: "http://190.93.224.43/ESPN-7/index.m3u8" },
-  { chno: 49, name: "ESPN Premium (HD 60fps - 16ms)", group: "Deportes", logo: "https://upload.wikimedia.org/wikipedia/commons/2/2f/ESPN_wordmark.svg", directUrl: "http://190.93.224.43/ESPN-PREMIUM/index.m3u8" },
-  { chno: 50, name: "Claro Sports HD", group: "Deportes", logo: "https://upload.wikimedia.org/wikipedia/commons/e/ec/Claro_Sports_logo.svg", slug: "claro-sports", directUrl: "http://45.185.163.75:8000/play/a07k/index.m3u8" },
+  { chno: 40, name: "Liga 1 MAX (HD 1080p 60fps)", group: "Deportes", logo: "https://upload.wikimedia.org/wikipedia/commons/8/81/Liga1_peru_logo.png", directUrl: "http://190.93.224.42/LIGA-1-MAX/index.m3u8" },
+  { chno: 41, name: "Liga 1 MAX (Respaldo HD 1080p)", group: "Deportes", logo: "https://upload.wikimedia.org/wikipedia/commons/8/81/Liga1_peru_logo.png", directUrl: "http://190.93.224.42/LIGA-1-MAX/index.m3u8" },
+  { chno: 42, name: "ESPN (HD)", group: "Deportes", logo: "https://upload.wikimedia.org/wikipedia/commons/2/2f/ESPN_wordmark.svg", directUrl: "http://190.93.224.42/ESPN/index.m3u8" },
+  { chno: 43, name: "ESPN 2 (HD)", group: "Deportes", logo: "https://upload.wikimedia.org/wikipedia/commons/2/2f/ESPN_wordmark.svg", directUrl: "http://190.93.224.42/ESPN-2/index.m3u8" },
+  { chno: 44, name: "ESPN 3 (HD)", group: "Deportes", logo: "https://upload.wikimedia.org/wikipedia/commons/2/2f/ESPN_wordmark.svg", directUrl: "http://190.93.224.42/ESPN-3/index.m3u8" },
+  { chno: 45, name: "ESPN 4 (HD 720p)", group: "Deportes", logo: "https://upload.wikimedia.org/wikipedia/commons/2/2f/ESPN_wordmark.svg", directUrl: "http://190.93.224.42/ESPN-4/index.m3u8" },
+  { chno: 46, name: "ESPN 5 (HD 720p)", group: "Deportes", logo: "https://upload.wikimedia.org/wikipedia/commons/2/2f/ESPN_wordmark.svg", directUrl: "http://190.93.224.42/ESPN-5/index.m3u8" },
+  { chno: 47, name: "ESPN 6 (HD 720p)", group: "Deportes", logo: "https://upload.wikimedia.org/wikipedia/commons/2/2f/ESPN_wordmark.svg", directUrl: "http://190.93.224.42/ESPN-6/index.m3u8" },
+  { chno: 48, name: "ESPN 7 (HD 720p)", group: "Deportes", logo: "https://upload.wikimedia.org/wikipedia/commons/2/2f/ESPN_wordmark.svg", directUrl: "http://190.93.224.42/ESPN-7/index.m3u8" },
+  { chno: 49, name: "ESPN Premium (HD 60fps)", group: "Deportes", logo: "https://upload.wikimedia.org/wikipedia/commons/2/2f/ESPN_wordmark.svg", directUrl: "http://190.93.224.42/ESPN-PREMIUM/index.m3u8" },
+  { chno: 50, name: "Claro Sports (SD 480p)", group: "Deportes", logo: "https://upload.wikimedia.org/wikipedia/commons/e/ec/Claro_Sports_logo.svg", slug: "claro-sports", directUrl: "http://45.185.163.75:8000/play/a07k/index.m3u8" },
   { chno: 51, name: "DSPORTS (DirecTV Sports)", group: "Deportes", logo: "https://upload.wikimedia.org/wikipedia/commons/e/eb/DSPORTS_logo.png", slug: "dsports", directUrl: "http://45.185.163.75:8000/play/a0hf/index.m3u8" },
   { chno: 52, name: "DSPORTS 2 (DirecTV Sports 2)", group: "Deportes", logo: "https://upload.wikimedia.org/wikipedia/commons/e/eb/DSPORTS_logo.png", slug: "dsports2", directUrl: "http://45.185.163.75:8000/play/a0hg/index.m3u8" },
-  { chno: 53, name: "DSPORTS + (DirecTV Sports +)", group: "Deportes", logo: "https://upload.wikimedia.org/wikipedia/commons/e/eb/DSPORTS_logo.png", slug: "dsportsplus", directUrl: "http://45.185.163.75:8000/play/a0hg/index.m3u8" },
-  { chno: 54, name: "TyC Sports (HD 1080p)", group: "Deportes", logo: "https://upload.wikimedia.org/wikipedia/commons/6/62/TyC_Sports_logo.svg", slug: "tycsports", directUrl: "http://45.185.163.75:8000/play/a06d/index.m3u8" },
-  { chno: 55, name: "TNT Sports Premium Argentina", group: "Deportes", logo: "https://upload.wikimedia.org/wikipedia/commons/4/4f/TNT_Sports_logo.svg", slug: "tntsports", directUrl: "http://45.185.163.75:8000/play/a06u/index.m3u8" },
+  { chno: 53, name: "DSPORTS + (DirecTV Sports +)", group: "Deportes", logo: "https://upload.wikimedia.org/wikipedia/commons/e/eb/DSPORTS_logo.png", slug: "dsportsplus" },
+  { chno: 54, name: "TyC Sports (HD 1080p)", group: "Deportes", logo: "https://upload.wikimedia.org/wikipedia/commons/6/62/TyC_Sports_logo.svg", slug: "tycsports", directPreferred: true, directUrl: "http://15.204.246.24:8080/TyCSportsHD/index.m3u8" },
+  { chno: 55, name: "TNT Sports Premium Argentina", group: "Deportes", logo: "https://upload.wikimedia.org/wikipedia/commons/4/4f/TNT_Sports_logo.svg", slug: "tntsports", directPreferred: true, directUrl: "http://209.14.98.47:8000/play/a0x5/index.m3u8?hls" },
   { chno: 56, name: "TNT Sports Premium Chile", group: "Deportes", logo: "https://upload.wikimedia.org/wikipedia/commons/4/4f/TNT_Sports_logo.svg", slug: "tntchile" },
   { chno: 57, name: "Win Sports +", group: "Deportes", logo: "https://upload.wikimedia.org/wikipedia/commons/0/07/Win_Sports_logo.svg", slug: "winplus", directUrl: "http://45.185.163.75:8000/play/a04m/index.m3u8" },
-  { chno: 58, name: "Win Sports (HD 1080p)", group: "Deportes", logo: "https://upload.wikimedia.org/wikipedia/commons/0/07/Win_Sports_logo.svg", slug: "winsports", directUrl: "http://45.185.163.75:8000/play/a04m/index.m3u8" },
-  { chno: 59, name: "Tigo Sports HD", group: "Deportes", logo: "https://upload.wikimedia.org/wikipedia/commons/e/eb/DSPORTS_logo.png", directUrl: "http://190.61.90.17:40000/play/a02e/index.m3u8" },
-  { chno: 60, name: "FOX Sports 1 (Señal México HD - 16ms)", group: "Deportes", logo: "https://upload.wikimedia.org/wikipedia/commons/2/22/Fox_Sports_logo.svg", slug: "foxsports1", directUrl: "http://190.93.224.43/ESPN-4/index.m3u8" },
-  { chno: 61, name: "FOX Sports 2 (Señal México HD - 16ms)", group: "Deportes", logo: "https://upload.wikimedia.org/wikipedia/commons/2/22/Fox_Sports_logo.svg", slug: "foxsports2", directUrl: "http://190.93.224.43/ESPN-5/index.m3u8" },
-  { chno: 62, name: "FOX Sports 3 (Señal México HD - 16ms)", group: "Deportes", logo: "https://upload.wikimedia.org/wikipedia/commons/2/22/Fox_Sports_logo.svg", slug: "foxsports3", directUrl: "http://190.93.224.43/ESPN-6/index.m3u8" },
+  { chno: 58, name: "Win Sports (SD 480p)", group: "Deportes", logo: "https://upload.wikimedia.org/wikipedia/commons/0/07/Win_Sports_logo.svg", slug: "winsports", directUrl: "http://45.185.163.75:8000/play/a04m/index.m3u8" },
+  { chno: 59, name: "Tigo Sports Bolivia (720p)", group: "Deportes", logo: "https://upload.wikimedia.org/wikipedia/commons/e/eb/DSPORTS_logo.png", directUrl: "http://186.33.57.100:8000/play/a27r/index.m3u8" },
+  { chno: 60, name: "FOX Sports 1 (Señal México HD)", group: "Deportes", logo: "https://upload.wikimedia.org/wikipedia/commons/2/22/Fox_Sports_logo.svg", slug: "foxsports1" },
+  { chno: 61, name: "FOX Sports 2 (Señal México HD)", group: "Deportes", logo: "https://upload.wikimedia.org/wikipedia/commons/2/22/Fox_Sports_logo.svg", slug: "foxsports2" },
+  { chno: 62, name: "FOX Sports 3 (Señal México HD)", group: "Deportes", logo: "https://upload.wikimedia.org/wikipedia/commons/2/22/Fox_Sports_logo.svg", slug: "foxsports3" },
   { chno: 63, name: "DAZN (En Vivo)", group: "Deportes", logo: "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/international/dazn-int.png", logoVersion: "dazn-1", slug: "dazn" },
   { chno: 64, name: "Capo Deportes (En Vivo)", group: "Deportes", logo: "https://upload.wikimedia.org/wikipedia/commons/e/eb/DSPORTS_logo.png", slug: "capodeportes" },
-  { chno: 66, name: "Disney+ Eventos 1 (ESPN en Disney+)", group: "Deportes", logo: "https://upload.wikimedia.org/wikipedia/commons/2/2f/ESPN_wordmark.svg", slug: "disney1", directUrl: "http://190.93.224.43/ESPN/index.m3u8" },
-  { chno: 67, name: "Disney+ Eventos 2 (ESPN en Disney+)", group: "Deportes", logo: "https://upload.wikimedia.org/wikipedia/commons/2/2f/ESPN_wordmark.svg", slug: "disney2", directUrl: "http://190.93.224.43/ESPN-2/index.m3u8" },
-  { chno: 68, name: "Disney+ Eventos 3 (ESPN en Disney+)", group: "Deportes", logo: "https://upload.wikimedia.org/wikipedia/commons/2/2f/ESPN_wordmark.svg", slug: "disney3", directUrl: "http://190.93.224.43/ESPN-3/index.m3u8" },
-  { chno: 69, name: "Disney+ Eventos 7 (ESPN en Disney+ - En Vivo)", group: "Deportes", logo: "https://upload.wikimedia.org/wikipedia/commons/2/2f/ESPN_wordmark.svg", slug: "disney7", directUrl: "http://190.93.224.43/ESPN-PREMIUM/index.m3u8" },
-  { chno: 65, name: "Paramount Network (HD 1080p 60fps con respaldo)", group: "Entretenimiento", logo: "https://upload.wikimedia.org/wikipedia/commons/5/5e/Paramount_Network.svg", directUrl: "http://190.93.224.43/SPACE/index.m3u8" },
-  { chno: 128, name: "UFC 1 (En Vivo HD - Paramount+)", group: "Deportes", logo: "https://upload.wikimedia.org/wikipedia/commons/0/0d/UFC_logo.svg", slug: "ufc" },
-  { chno: 129, name: "UFC 2 (En Vivo HD - Paramount+)", group: "Deportes", logo: "https://upload.wikimedia.org/wikipedia/commons/0/0d/UFC_logo.svg", slug: "ufc2" },
-  { chno: 130, name: "Capo Deportes 2 (UFC en Vivo)", group: "Deportes", logo: "https://upload.wikimedia.org/wikipedia/commons/0/0d/UFC_logo.svg", slug: "capodeportes2" },
+  { chno: 66, name: "Disney+ Eventos 1 (ESPN en Disney+)", group: "Deportes", logo: "https://upload.wikimedia.org/wikipedia/commons/2/2f/ESPN_wordmark.svg", slug: "disney1", directUrl: "http://190.93.224.42/ESPN/index.m3u8" },
+  { chno: 67, name: "Disney+ Eventos 2 (ESPN en Disney+)", group: "Deportes", logo: "https://upload.wikimedia.org/wikipedia/commons/2/2f/ESPN_wordmark.svg", slug: "disney2", directUrl: "http://190.93.224.42/ESPN-2/index.m3u8" },
+  { chno: 68, name: "Disney+ Eventos 3 (ESPN en Disney+)", group: "Deportes", logo: "https://upload.wikimedia.org/wikipedia/commons/2/2f/ESPN_wordmark.svg", slug: "disney3", directUrl: "http://190.93.224.42/ESPN-3/index.m3u8" },
+  { chno: 69, name: "Disney+ Eventos 7 (ESPN en Disney+ - En Vivo)", group: "Deportes", logo: "https://upload.wikimedia.org/wikipedia/commons/2/2f/ESPN_wordmark.svg", slug: "disney7", directUrl: "http://190.93.224.42/ESPN-PREMIUM/index.m3u8" },
+  { chno: 65, name: "Paramount Network (Sin fuente española verificada)", group: "Entretenimiento", logo: "https://upload.wikimedia.org/wikipedia/commons/5/5e/Paramount_Network.svg", slug: "paramount", unavailableReason: "No hay una fuente española verificada; el enlace anterior era Space" },
+  { chno: 128, name: "UFC 1 (En Vivo - Paramount+)", group: "Deportes", logo: "https://upload.wikimedia.org/wikipedia/commons/0/0d/UFC_logo.svg", slug: "ufc" },
+  { chno: 129, name: "UFC 2 (En Vivo - Paramount+)", group: "Deportes", logo: "https://upload.wikimedia.org/wikipedia/commons/0/0d/UFC_logo.svg", slug: "ufc2" },
+  { chno: 136, name: "Capo Deportes 2 (UFC en Vivo)", group: "Deportes", logo: "https://upload.wikimedia.org/wikipedia/commons/0/0d/UFC_logo.svg", slug: "capodeportes2" },
 
   // ── Películas, Series y Premium (HBO, Warner, Sony, etc.) ───────────────────
-  { chno: 70, name: "HBO 2 (HD 1080p - 16ms)", group: "Series y Peliculas", logo: "https://upload.wikimedia.org/wikipedia/commons/d/de/HBO_logo.svg", directUrl: "http://190.93.224.43/HBO-2/index.m3u8" },
-  { chno: 71, name: "HBO Family (HD 1080p - 16ms)", group: "Series y Peliculas", logo: "https://upload.wikimedia.org/wikipedia/commons/d/de/HBO_logo.svg", directUrl: "http://190.93.224.43/HBO-FAMILY/index.m3u8" },
-  { chno: 72, name: "HBO Plus (HD 1080p - 16ms)", group: "Series y Peliculas", logo: "https://upload.wikimedia.org/wikipedia/commons/d/de/HBO_logo.svg", directUrl: "http://190.93.224.43/HBO-PLUS/index.m3u8" },
-  { chno: 73, name: "HBO Signature (HD - 16ms)", group: "Series y Peliculas", logo: "https://upload.wikimedia.org/wikipedia/commons/d/de/HBO_logo.svg", directUrl: "http://190.93.224.43/HBO-SIGNATURE/index.m3u8" },
-  { chno: 74, name: "HBO Xtreme (HD - 16ms)", group: "Series y Peliculas", logo: "https://upload.wikimedia.org/wikipedia/commons/d/de/HBO_logo.svg", directUrl: "http://190.93.224.43/HBO-XTREME/index.m3u8" },
-  { chno: 75, name: "TNT (HD - 16ms)", group: "Series y Peliculas", logo: "https://upload.wikimedia.org/wikipedia/commons/1/15/TNT_Logo_2016.svg", directUrl: "http://190.93.224.43/TNT/index.m3u8" },
-  { chno: 76, name: "TNT Series (HD - 16ms)", group: "Series y Peliculas", logo: "https://upload.wikimedia.org/wikipedia/commons/c/c5/TNT_Series_logo.svg", directUrl: "http://190.93.224.43/TNT-SERIES/index.m3u8" },
-  { chno: 77, name: "TNT Novelas (HD - 16ms)", group: "Series y Peliculas", logo: "https://upload.wikimedia.org/wikipedia/commons/0/07/TNT_Novelas_logo.svg", directUrl: "http://190.93.224.43/TNT-NOVELAS/index.m3u8" },
-  { chno: 78, name: "Space (HD 1080p - 16ms)", group: "Series y Peliculas", logo: "https://upload.wikimedia.org/wikipedia/commons/d/d4/Space_logo.svg", directUrl: "http://190.93.224.43/SPACE/index.m3u8" },
-  { chno: 79, name: "AXN (HD - 16ms)", group: "Series y Peliculas", logo: "https://upload.wikimedia.org/wikipedia/commons/f/fb/AXN_Logo.svg", directUrl: "http://190.93.224.43/AXN/index.m3u8" },
-  { chno: 80, name: "FX (HD - 16ms)", group: "Series y Peliculas", logo: "https://upload.wikimedia.org/wikipedia/commons/c/c5/FX_logo.svg", directUrl: "http://190.93.224.43/FX/index.m3u8" },
-  { chno: 81, name: "Sony Channel (HD - 16ms)", group: "Series y Peliculas", logo: "https://upload.wikimedia.org/wikipedia/commons/7/75/Sony_Channel_logo.svg", directUrl: "http://190.93.224.43/SONY-CHANNEL/index.m3u8" },
-  { chno: 82, name: "Star Channel (HD 1080p)", group: "Series y Peliculas", logo: "https://upload.wikimedia.org/wikipedia/commons/0/07/Star_Channel_2021.svg", directUrl: "http://138.121.15.230:9002/STAR-CHANNEL/index.m3u8" },
+  { chno: 70, name: "HBO 2 (HD 1080p)", group: "Series y Peliculas", logo: "https://upload.wikimedia.org/wikipedia/commons/d/de/HBO_logo.svg", directPreferred: true, directUrl: "http://45.171.64.30:6060/play/a00i/index.m3u8" },
+  { chno: 71, name: "HBO Family (HD 1080p)", group: "Series y Peliculas", logo: "https://upload.wikimedia.org/wikipedia/commons/d/de/HBO_logo.svg", directUrl: "http://190.93.224.42/HBO-FAMILY/index.m3u8" },
+  { chno: 72, name: "HBO Plus (SD 480p)", group: "Series y Peliculas", logo: "https://upload.wikimedia.org/wikipedia/commons/d/de/HBO_logo.svg", directUrl: "http://190.93.224.42/HBO-PLUS/index.m3u8" },
+  { chno: 73, name: "HBO Signature (SD 480p)", group: "Series y Peliculas", logo: "https://upload.wikimedia.org/wikipedia/commons/d/de/HBO_logo.svg", directUrl: "http://190.93.224.42/HBO-SIGNATURE/index.m3u8" },
+  { chno: 74, name: "HBO Xtreme (HD)", group: "Series y Peliculas", logo: "https://upload.wikimedia.org/wikipedia/commons/d/de/HBO_logo.svg", directUrl: "http://190.93.224.42/HBO-XTREME/index.m3u8" },
+  { chno: 75, name: "TNT (HD)", group: "Series y Peliculas", logo: "https://upload.wikimedia.org/wikipedia/commons/1/15/TNT_Logo_2016.svg", directUrl: "http://190.93.224.43/TNT/index.m3u8" },
+  { chno: 76, name: "TNT Series (HD)", group: "Series y Peliculas", logo: "https://upload.wikimedia.org/wikipedia/commons/c/c5/TNT_Series_logo.svg", directUrl: "http://190.93.224.42/TNT-SERIES/index.m3u8" },
+  { chno: 77, name: "TNT Novelas (HD)", group: "Series y Peliculas", logo: "https://upload.wikimedia.org/wikipedia/commons/0/07/TNT_Novelas_logo.svg", directUrl: "http://190.93.224.42/TNT-NOVELAS/index.m3u8" },
+  { chno: 78, name: "Space (HD 1080p)", group: "Series y Peliculas", logo: "https://upload.wikimedia.org/wikipedia/commons/d/d4/Space_logo.svg", directUrl: "http://190.93.224.42/SPACE/index.m3u8" },
+  { chno: 79, name: "AXN (HD)", group: "Series y Peliculas", logo: "https://upload.wikimedia.org/wikipedia/commons/f/fb/AXN_Logo.svg", directUrl: "http://190.93.224.43/AXN/index.m3u8" },
+  { chno: 80, name: "FX (HD)", group: "Series y Peliculas", logo: "https://upload.wikimedia.org/wikipedia/commons/c/c5/FX_logo.svg", directUrl: "http://190.93.224.43/FX/index.m3u8" },
+  { chno: 81, name: "Sony Channel (HD)", group: "Series y Peliculas", logo: "https://upload.wikimedia.org/wikipedia/commons/7/75/Sony_Channel_logo.svg", directUrl: "http://190.93.224.42/SONY-CHANNEL/index.m3u8" },
+  { chno: 82, name: "Star Channel (HD 1080p)", group: "Series y Peliculas", logo: "https://upload.wikimedia.org/wikipedia/commons/0/07/Star_Channel_2021.svg", directUrl: "http://15.204.246.24:8080/STARCHANNELHD/index.m3u8" },
   { chno: 83, name: "Warner Channel (HD 1080p)", group: "Series y Peliculas", logo: "https://upload.wikimedia.org/wikipedia/commons/3/36/Warner_Channel_2021.svg", directUrl: "http://15.204.246.24:8080/WarnerChannelHD/index.m3u8" },
-  { chno: 84, name: "Cinemax HD", group: "Series y Peliculas", logo: "https://upload.wikimedia.org/wikipedia/commons/a/ab/Cinemax_logo_2016.svg", slug: "cinemax", directUrl: "http://45.185.163.75:8000/play/a014/index.m3u8" },
-  { chno: 85, name: "Golden (HD - 16ms)", group: "Series y Peliculas", logo: "https://upload.wikimedia.org/wikipedia/commons/e/e9/Golden_Logo.png", directUrl: "http://190.93.224.43/GOLDEN/index.m3u8" },
+  { chno: 84, name: "Cinemax (SD 480p)", group: "Series y Peliculas", logo: "https://upload.wikimedia.org/wikipedia/commons/a/ab/Cinemax_logo_2016.svg", slug: "cinemax", directUrl: "http://45.185.163.75:8000/play/a014/index.m3u8" },
+  { chno: 85, name: "Golden (HD)", group: "Series y Peliculas", logo: "https://upload.wikimedia.org/wikipedia/commons/e/e9/Golden_Logo.png", directUrl: "http://190.93.224.42/GOLDEN/index.m3u8" },
   { chno: 86, name: "Golden Premiere HD", group: "Series y Peliculas", logo: "https://upload.wikimedia.org/wikipedia/commons/e/e9/Golden_Logo.png", slug: "golden-premier", directUrl: "http://45.185.163.75:8000/play/a0fv/index.m3u8" },
-  { chno: 87, name: "Cinecanal (HD 1080p)", group: "Series y Peliculas", logo: "https://upload.wikimedia.org/wikipedia/commons/2/2a/Cinecanal_2016.svg", directUrl: "http://138.121.15.230:9002/CINECANAL/index.m3u8" },
-  { chno: 88, name: "Studio Universal (HD - 16ms)", group: "Series y Peliculas", logo: "https://upload.wikimedia.org/wikipedia/commons/4/4b/Studio_Universal_2016.png", directUrl: "http://190.93.224.43/STUDIO-UNIVERSAL/index.m3u8" },
-  { chno: 89, name: "Comedy Central (HD - 16ms)", group: "Series y Peliculas", logo: "https://upload.wikimedia.org/wikipedia/commons/e/e0/Comedy_Central_2018.svg", directUrl: "http://190.93.224.43/COMEDY-CENTRAL/index.m3u8" },
-  { chno: 90, name: "Film & Arts (HD - 16ms)", group: "Series y Peliculas", logo: "https://upload.wikimedia.org/wikipedia/commons/0/06/Film_%26_Arts.png", directUrl: "http://190.93.224.43/FILM-AND-ARTS/index.m3u8" },
+  { chno: 87, name: "Cinecanal (HD 1080p)", group: "Series y Peliculas", logo: "https://upload.wikimedia.org/wikipedia/commons/2/2a/Cinecanal_2016.svg", directUrl: "http://15.204.246.24:8080/CinecanalHD/index.m3u8" },
+  { chno: 88, name: "Studio Universal (HD)", group: "Series y Peliculas", logo: "https://upload.wikimedia.org/wikipedia/commons/4/4b/Studio_Universal_2016.png", directUrl: "http://190.93.224.42/STUDIO-UNIVERSAL/index.m3u8" },
+  { chno: 89, name: "Comedy Central (HD)", group: "Series y Peliculas", logo: "https://upload.wikimedia.org/wikipedia/commons/e/e0/Comedy_Central_2018.svg", directUrl: "http://190.93.224.42/COMEDY-CENTRAL/index.m3u8" },
+  { chno: 90, name: "Film & Arts (SD 480p)", group: "Series y Peliculas", logo: "https://upload.wikimedia.org/wikipedia/commons/0/06/Film_%26_Arts.png", directUrl: "http://190.93.224.42/FILM-AND-ARTS/index.m3u8" },
 
   // ── Infantil ───────────────────────────────────────────────────────────────
-  { chno: 91, name: "Cartoon Network (HD 1080p)", group: "Infantil", logo: "https://upload.wikimedia.org/wikipedia/commons/8/80/Cartoon_Network_2010_logo.svg", directUrl: "http://138.121.15.230:9002/CARTOON-NETWORK/index.m3u8" },
+  { chno: 91, name: "Cartoon Network (HD 720p)", group: "Infantil", logo: "https://upload.wikimedia.org/wikipedia/commons/8/80/Cartoon_Network_2010_logo.svg", directUrl: "https://cdnbarinas.tvzamora.com/cartoon_network/index.m3u8" },
   { chno: 92, name: "Cartoonito (HD 1080p)", group: "Infantil", logo: "https://upload.wikimedia.org/wikipedia/commons/d/d4/Cartoonito_2021.svg", directUrl: "http://138.121.15.230:9002/CARTOONITO/index.m3u8" },
-  { chno: 93, name: "Nickelodeon (HD - 16ms)", group: "Infantil", logo: "https://upload.wikimedia.org/wikipedia/commons/7/7a/Nickelodeon_2009_logo.svg", directUrl: "http://190.93.224.43/NICK/index.m3u8" },
-  { chno: 94, name: "Discovery Kids (HD - 16ms)", group: "Infantil", logo: "https://upload.wikimedia.org/wikipedia/commons/e/e5/Discovery_Kids_2016.svg", directUrl: "http://190.93.224.43/DISCOVERY-KIDS/index.m3u8" },
-  { chno: 95, name: "Disney Jr (HD 1080p)", group: "Infantil", logo: "https://upload.wikimedia.org/wikipedia/commons/5/52/Disney_Junior_2011_logo.svg", directUrl: "http://138.121.15.230:9002/DISNEY-JR/index.m3u8" },
+  { chno: 93, name: "Nickelodeon (HD)", group: "Infantil", logo: "https://upload.wikimedia.org/wikipedia/commons/7/7a/Nickelodeon_2009_logo.svg", directUrl: "http://190.93.224.42/NICK/index.m3u8" },
+  { chno: 94, name: "Discovery Kids (HD)", group: "Infantil", logo: "https://upload.wikimedia.org/wikipedia/commons/e/e5/Discovery_Kids_2016.svg", directUrl: "http://38.224.231.176:8000/play/a01j/index.m3u8" },
+  { chno: 95, name: "Disney Jr (HD 720p)", group: "Infantil", logo: "https://upload.wikimedia.org/wikipedia/commons/5/52/Disney_Junior_2011_logo.svg", directUrl: "http://181.78.14.26:4000/play/a073/index.m3u8" },
   { chno: 96, name: "Adult Swim Latinoamérica (Español 1080p)", group: "Series y Peliculas", logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e4/Adult_Swim_2003_logo.svg/960px-Adult_Swim_2003_logo.svg.png", slug: "adult-swim", directUrl: "http://190.14.238.117:8000/play/a035/index.m3u8" },
 
   // ── Cultura y Variedades ───────────────────────────────────────────────────
-  { chno: 100, name: "Discovery Home & Health (H&H) (HD 1080p)", group: "Cultura", logo: "https://upload.wikimedia.org/wikipedia/commons/b/b3/Discovery_Home_%26_Health_logo.png", slug: "discovery-hh", directUrl: "http://45.185.163.75:8000/play/a0c9/index.m3u8" },
-  { chno: 101, name: "El Gourmet (HD - 16ms)", group: "Cultura", logo: "https://upload.wikimedia.org/wikipedia/commons/7/75/El_Gourmet_logo.png", directUrl: "http://190.93.224.43/EL-GOURMET/index.m3u8" },
-  { chno: 102, name: "History Channel (HD 1080p)", group: "Cultura", logo: "https://upload.wikimedia.org/wikipedia/commons/f/f5/History_Logo.svg", directUrl: "http://138.121.15.230:9002/HISTORY-CHANNEL/index.m3u8" },
-  { chno: 103, name: "History 2 (HD 1080p)", group: "Cultura", logo: "https://upload.wikimedia.org/wikipedia/commons/2/27/History_2_logo.svg", directUrl: "http://138.121.15.230:9002/HISTORY-2/index.m3u8" },
-  { chno: 104, name: "National Geographic (HD - 16ms)", group: "Cultura", logo: "https://upload.wikimedia.org/wikipedia/commons/1/14/National_Geographic_logo.svg", directUrl: "http://190.93.224.43/NAT-GEO/index.m3u8" },
-  { chno: 105, name: "Discovery Turbo (HD - 16ms)", group: "Cultura", logo: "https://upload.wikimedia.org/wikipedia/commons/a/aa/Discovery_Turbo_Logo.svg", directUrl: "http://190.93.224.43/DISCOVERY-TURBO/index.m3u8" },
+  { chno: 100, name: "Discovery Home & Health (H&H) (HD 1080p)", group: "Cultura", logo: "https://upload.wikimedia.org/wikipedia/commons/b/b3/Discovery_Home_%26_Health_logo.png", slug: "discovery-hh", directPreferred: true, directUrl: "http://45.184.109.10/live/69393EAE6ADBC65A68F942022362A202/39.m3u8" },
+  { chno: 101, name: "El Gourmet (HD)", group: "Cultura", logo: "https://upload.wikimedia.org/wikipedia/commons/7/75/El_Gourmet_logo.png", directUrl: "http://190.93.224.42/EL-GOURMET/index.m3u8" },
+  { chno: 102, name: "History Channel (HD 1080p)", group: "Cultura", logo: "https://upload.wikimedia.org/wikipedia/commons/f/f5/History_Logo.svg", directUrl: "http://15.204.246.24:8080/HistoryHD/index.m3u8" },
+  { chno: 103, name: "History 2 (HD 720p)", group: "Cultura", logo: "https://upload.wikimedia.org/wikipedia/commons/2/27/History_2_logo.svg", directUrl: "http://138.121.15.230:9002/HISTORY-2/index.m3u8" },
+  { chno: 104, name: "National Geographic (HD)", group: "Cultura", logo: "https://upload.wikimedia.org/wikipedia/commons/1/14/National_Geographic_logo.svg", directUrl: "http://190.93.224.42/NAT-GEO/index.m3u8" },
+  { chno: 105, name: "Discovery Turbo (SD 480p)", group: "Cultura", logo: "https://upload.wikimedia.org/wikipedia/commons/a/aa/Discovery_Turbo_Logo.svg", directUrl: "http://190.93.224.42/DISCOVERY-TURBO/index.m3u8" },
 
   // ── Noticias e Internacional ───────────────────────────────────────────────
-  { chno: 110, name: "CNN en Español (HD - 16ms)", group: "Noticias", logo: "https://upload.wikimedia.org/wikipedia/commons/b/bb/CNN_en_Espa%C3%B1ol_logo.svg", directUrl: "http://190.93.224.43/CNN-ESPANOL/index.m3u8" },
+  { chno: 110, name: "CNN en Español (SD 480p)", group: "Noticias", logo: "https://upload.wikimedia.org/wikipedia/commons/b/bb/CNN_en_Espa%C3%B1ol_logo.svg", directUrl: "http://190.93.224.42/CNN-ESPANOL/index.m3u8" },
   { chno: 111, name: "Telemundo Puerto Rico (HD 1080p)", group: "Entretenimiento", logo: "https://upload.wikimedia.org/wikipedia/commons/9/9d/Telemundo_logo.svg", directUrl: "https://nbculocallive.akamaized.net/hls/live/2037499/puertorico/stream1/master.m3u8" },
-  { chno: 112, name: "Canal de las Estrellas (HD - 16ms)", group: "Entretenimiento", logo: "https://upload.wikimedia.org/wikipedia/commons/9/9d/Telemundo_logo.svg", directUrl: "http://190.93.224.43/CANAL-LAS-ESTRELLAS/index.m3u8" },
-  { chno: 113, name: "Univisión (HD - 16ms)", group: "Entretenimiento", logo: "https://upload.wikimedia.org/wikipedia/commons/9/9d/Telemundo_logo.svg", directUrl: "http://190.93.224.43/UNIVISION/index.m3u8" },
+  { chno: 112, name: "Canal de las Estrellas (HD)", group: "Entretenimiento", logo: "https://upload.wikimedia.org/wikipedia/commons/9/9d/Telemundo_logo.svg", directUrl: "http://190.93.224.42/CANAL-LAS-ESTRELLAS/index.m3u8" },
+  { chno: 113, name: "Univisión (HD)", group: "Entretenimiento", logo: "https://upload.wikimedia.org/wikipedia/commons/9/9d/Telemundo_logo.svg", directUrl: "http://190.93.224.42/UNIVISION/index.m3u8" },
 
   // ── Fútbol Español & Champions League ──────────────────────────────────────
-  { chno: 120, name: "Movistar LaLiga (FHD)", group: "Fútbol Español & Champions", logo: "https://upload.wikimedia.org/wikipedia/commons/e/e0/Movistar_LaLiga_logo.png", slug: "movistar-laliga" },
-  { chno: 121, name: "Movistar LaLiga 1 (FHD)", group: "Fútbol Español & Champions", logo: "https://upload.wikimedia.org/wikipedia/commons/e/e0/Movistar_LaLiga_logo.png", slug: "movistar-laliga-1" },
-  { chno: 122, name: "Movistar LaLiga 2 (FHD)", group: "Fútbol Español & Champions", logo: "https://upload.wikimedia.org/wikipedia/commons/e/e0/Movistar_LaLiga_logo.png", slug: "movistar-laliga-2" },
-  { chno: 123, name: "DAZN LaLiga (HD)", group: "Fútbol Español & Champions", logo: "https://upload.wikimedia.org/wikipedia/commons/e/e4/DAZN_LaLiga_logo.svg", slug: "dazn-laliga" },
-  { chno: 124, name: "DAZN LaLiga 2 (HD)", group: "Fútbol Español & Champions", logo: "https://upload.wikimedia.org/wikipedia/commons/e/e4/DAZN_LaLiga_logo.svg", slug: "dazn-laliga-2" },
-  { chno: 125, name: "Movistar Liga de Campeones (HD)", group: "Fútbol Español & Champions", logo: "https://upload.wikimedia.org/wikipedia/commons/2/29/Movistar_Liga_de_Campeones_logo.png", slug: "movistar-champions" },
-  { chno: 126, name: "Movistar Liga de Campeones 2 (HD)", group: "Fútbol Español & Champions", logo: "https://upload.wikimedia.org/wikipedia/commons/2/29/Movistar_Liga_de_Campeones_logo.png", slug: "movistar-champions-2" },
-  { chno: 127, name: "Movistar #Vamos (FHD)", group: "Fútbol Español & Champions", logo: "https://upload.wikimedia.org/wikipedia/commons/1/1a/Vamos_por_Movistar_Plus%2B_logo.png", slug: "vamos" },
+  { chno: 120, name: "Movistar LaLiga (Evento - calidad variable)", group: "Fútbol Español & Champions", logo: "https://upload.wikimedia.org/wikipedia/commons/e/e0/Movistar_LaLiga_logo.png", slug: "movistar-laliga" },
+  { chno: 121, name: "Movistar LaLiga 1 (Evento - calidad variable)", group: "Fútbol Español & Champions", logo: "https://upload.wikimedia.org/wikipedia/commons/e/e0/Movistar_LaLiga_logo.png", slug: "movistar-laliga-1" },
+  { chno: 122, name: "Movistar LaLiga 2 (Evento - calidad variable)", group: "Fútbol Español & Champions", logo: "https://upload.wikimedia.org/wikipedia/commons/e/e0/Movistar_LaLiga_logo.png", slug: "movistar-laliga-2" },
+  { chno: 123, name: "DAZN LaLiga (Evento - calidad variable)", group: "Fútbol Español & Champions", logo: "https://upload.wikimedia.org/wikipedia/commons/e/e4/DAZN_LaLiga_logo.svg", slug: "dazn-laliga" },
+  { chno: 124, name: "DAZN LaLiga 2 (Evento - calidad variable)", group: "Fútbol Español & Champions", logo: "https://upload.wikimedia.org/wikipedia/commons/e/e4/DAZN_LaLiga_logo.svg", slug: "dazn-laliga-2" },
+  { chno: 125, name: "Movistar Liga de Campeones (Evento - calidad variable)", group: "Fútbol Español & Champions", logo: "https://upload.wikimedia.org/wikipedia/commons/2/29/Movistar_Liga_de_Campeones_logo.png", slug: "movistar-champions" },
+  { chno: 126, name: "Movistar Liga de Campeones 2 (Evento - calidad variable)", group: "Fútbol Español & Champions", logo: "https://upload.wikimedia.org/wikipedia/commons/2/29/Movistar_Liga_de_Campeones_logo.png", slug: "movistar-champions-2" },
+  { chno: 127, name: "Movistar #Vamos (Evento - calidad variable)", group: "Fútbol Español & Champions", logo: "https://upload.wikimedia.org/wikipedia/commons/1/1a/Vamos_por_Movistar_Plus%2B_logo.png", slug: "vamos" },
 
   // ── Cine Exclusivo Movistar Plus+ España ────────────────────────────────────
-  { chno: 130, name: "Movistar Plus+ Estrenos (FHD - 16ms)", group: "Cine Movistar Plus+", logo: "https://upload.wikimedia.org/wikipedia/commons/e/ee/Movistar_Plus%2B_logo.svg", directUrl: "http://190.93.224.43/HBO-XTREME/index.m3u8" },
-  { chno: 131, name: "Movistar Plus+ Acción (FHD - 16ms)", group: "Cine Movistar Plus+", logo: "https://upload.wikimedia.org/wikipedia/commons/e/ee/Movistar_Plus%2B_logo.svg", directUrl: "http://190.93.224.43/HBO-2/index.m3u8" },
-  { chno: 132, name: "Movistar Plus+ Comedia (FHD - 16ms)", group: "Cine Movistar Plus+", logo: "https://upload.wikimedia.org/wikipedia/commons/e/ee/Movistar_Plus%2B_logo.svg", directUrl: "http://190.93.224.43/HBO-FAMILY/index.m3u8" },
-  { chno: 133, name: "Movistar Plus+ Drama (FHD - 16ms)", group: "Cine Movistar Plus+", logo: "https://upload.wikimedia.org/wikipedia/commons/e/ee/Movistar_Plus%2B_logo.svg", directUrl: "http://190.93.224.43/HBO-SIGNATURE/index.m3u8" },
-  { chno: 134, name: "Movistar Plus+ Clásicos (FHD)", group: "Cine Movistar Plus+", logo: "https://upload.wikimedia.org/wikipedia/commons/e/ee/Movistar_Plus%2B_logo.svg", directUrl: "http://190.93.224.43/STUDIO-UNIVERSAL/index.m3u8" },
-  { chno: 135, name: "Movistar Plus+ Suspense (FHD - 16ms)", group: "Cine Movistar Plus+", logo: "https://upload.wikimedia.org/wikipedia/commons/e/ee/Movistar_Plus%2B_logo.svg", directUrl: "http://190.93.224.43/HBO-PLUS/index.m3u8" },
+  { chno: 130, name: "Movistar Plus+ Estrenos (Sin fuente verificada)", group: "Cine Movistar Plus+", logo: "https://upload.wikimedia.org/wikipedia/commons/e/ee/Movistar_Plus%2B_logo.svg", slug: "m-estrenos", unavailableReason: "No hay una fuente verificada para este canal; el enlace anterior era otro canal" },
+  { chno: 131, name: "Movistar Plus+ Acción (Sin fuente verificada)", group: "Cine Movistar Plus+", logo: "https://upload.wikimedia.org/wikipedia/commons/e/ee/Movistar_Plus%2B_logo.svg", slug: "m-accion", unavailableReason: "No hay una fuente verificada para este canal; el enlace anterior era otro canal" },
+  { chno: 132, name: "Movistar Plus+ Comedia (Sin fuente verificada)", group: "Cine Movistar Plus+", logo: "https://upload.wikimedia.org/wikipedia/commons/e/ee/Movistar_Plus%2B_logo.svg", slug: "m-comedia", unavailableReason: "No hay una fuente verificada para este canal; el enlace anterior era otro canal" },
+  { chno: 133, name: "Movistar Plus+ Drama (Sin fuente verificada)", group: "Cine Movistar Plus+", logo: "https://upload.wikimedia.org/wikipedia/commons/e/ee/Movistar_Plus%2B_logo.svg", slug: "m-drama", unavailableReason: "No hay una fuente verificada para este canal; el enlace anterior era otro canal" },
+  { chno: 134, name: "Movistar Plus+ Clásicos (Sin fuente verificada)", group: "Cine Movistar Plus+", logo: "https://upload.wikimedia.org/wikipedia/commons/e/ee/Movistar_Plus%2B_logo.svg", slug: "m-clasicos", unavailableReason: "No hay una fuente verificada para este canal; el enlace anterior era otro canal" },
+  { chno: 135, name: "Movistar Plus+ Suspense (Sin fuente verificada)", group: "Cine Movistar Plus+", logo: "https://upload.wikimedia.org/wikipedia/commons/e/ee/Movistar_Plus%2B_logo.svg", slug: "m-suspense", unavailableReason: "No hay una fuente verificada para este canal; el enlace anterior era otro canal" },
 ];
 
 // ─── Mapping: Direct HLS Streams (Optimized Dynamic Window) ───────────────────
 export const DIRECT_HLS_MAP = {
-  // DirecTV Sports / DSPORTS (Ultra-fast Astra cluster - zero IP lock & no buffering)
+  // Verified public manifests; measured response times belong in the audit.
+  espn: "http://190.93.224.42/ESPN/index.m3u8",
+  espn2: "http://190.93.224.42/ESPN-2/index.m3u8",
+  "espn-2": "http://190.93.224.42/ESPN-2/index.m3u8",
+  espn3: "http://190.93.224.42/ESPN-3/index.m3u8",
+  "espn-3": "http://190.93.224.42/ESPN-3/index.m3u8",
+  espn4: "http://190.93.224.42/ESPN-4/index.m3u8",
+  espn5: "http://190.93.224.42/ESPN-5/index.m3u8",
+  espn6: "http://190.93.224.42/ESPN-6/index.m3u8",
+  espn7: "http://190.93.224.42/ESPN-7/index.m3u8",
+  // DirecTV Sports / DSPORTS
   dsports: [
     "http://45.185.163.75:8000/play/a0hf/index.m3u8",
-    "http://45.185.163.75:8000/play/a0hg/index.m3u8",
   ],
   "directv-sports": [
     "http://45.185.163.75:8000/play/a0hf/index.m3u8",
-    "http://45.185.163.75:8000/play/a0hg/index.m3u8",
   ],
   "directv-sport": [
     "http://45.185.163.75:8000/play/a0hf/index.m3u8",
-    "http://45.185.163.75:8000/play/a0hg/index.m3u8",
   ],
   directvsports: [
     "http://45.185.163.75:8000/play/a0hf/index.m3u8",
-    "http://45.185.163.75:8000/play/a0hg/index.m3u8",
   ],
   dsports2: [
     "http://45.185.163.75:8000/play/a0hg/index.m3u8",
-    "http://45.185.163.75:8000/play/a0hf/index.m3u8",
   ],
   "directv-sports-2": [
     "http://45.185.163.75:8000/play/a0hg/index.m3u8",
-    "http://45.185.163.75:8000/play/a0hf/index.m3u8",
   ],
   "directv-sport-2": [
     "http://45.185.163.75:8000/play/a0hg/index.m3u8",
-    "http://45.185.163.75:8000/play/a0hf/index.m3u8",
   ],
   directvsports2: [
     "http://45.185.163.75:8000/play/a0hg/index.m3u8",
-    "http://45.185.163.75:8000/play/a0hf/index.m3u8",
-  ],
-  dsportsplus: [
-    "http://45.185.163.75:8000/play/a0hg/index.m3u8",
-    "http://45.185.163.75:8000/play/a0hf/index.m3u8",
-  ],
-  "directv-sports-plus": [
-    "http://45.185.163.75:8000/play/a0hg/index.m3u8",
-    "http://45.185.163.75:8000/play/a0hf/index.m3u8",
-  ],
-  "directv-sport-plus": [
-    "http://45.185.163.75:8000/play/a0hg/index.m3u8",
-    "http://45.185.163.75:8000/play/a0hf/index.m3u8",
-  ],
-  directvsportsplus: [
-    "http://45.185.163.75:8000/play/a0hg/index.m3u8",
-    "http://45.185.163.75:8000/play/a0hf/index.m3u8",
   ],
 
   // TyC Sports / TNT Sports / Win Sports / ESPN Premium
-  tycsports: "http://45.185.163.75:8000/play/a06d/index.m3u8",
-  "tyc-sports": "http://45.185.163.75:8000/play/a06d/index.m3u8",
-  tyc: "http://45.185.163.75:8000/play/a06d/index.m3u8",
-  tntsports: "http://45.185.163.75:8000/play/a06u/index.m3u8",
-  "tnt-sports": "http://45.185.163.75:8000/play/a06u/index.m3u8",
-  tntar: "http://45.185.163.75:8000/play/a06u/index.m3u8",
+  tycsports: "http://15.204.246.24:8080/TyCSportsHD/index.m3u8",
+  "tyc-sports": "http://15.204.246.24:8080/TyCSportsHD/index.m3u8",
+  tyc: "http://15.204.246.24:8080/TyCSportsHD/index.m3u8",
+  tntsports: "http://209.14.98.47:8000/play/a0x5/index.m3u8?hls",
+  "tnt-sports": "http://209.14.98.47:8000/play/a0x5/index.m3u8?hls",
+  tntar: "http://209.14.98.47:8000/play/a0x5/index.m3u8?hls",
   winsports: "http://45.185.163.75:8000/play/a04m/index.m3u8",
   "win-sports": "http://45.185.163.75:8000/play/a04m/index.m3u8",
-  winplus: "http://45.185.163.75:8000/play/a04m/index.m3u8",
-  "win-sports-plus": "http://45.185.163.75:8000/play/a04m/index.m3u8",
   espnpremium: [
-    "http://190.93.224.43/ESPN-PREMIUM/index.m3u8",
+    "http://190.93.224.42/ESPN-PREMIUM/index.m3u8",
     "http://45.185.163.75:8000/play/a03c/index.m3u8",
   ],
   "espn-premium": [
-    "http://190.93.224.43/ESPN-PREMIUM/index.m3u8",
+    "http://190.93.224.42/ESPN-PREMIUM/index.m3u8",
     "http://45.185.163.75:8000/play/a03c/index.m3u8",
   ],
 
@@ -214,15 +196,7 @@ export const DIRECT_HLS_MAP = {
   cinecanal: "http://45.185.163.75:8000/play/a0dp/index.m3u8",
   "cartoon-network": "http://45.185.163.75:8000/play/a0e0/index.m3u8",
   cartoonito: "http://45.185.163.75:8000/play/a0e2/index.m3u8",
-  "discovery-hh": "http://45.185.163.75:8000/play/a0c9/index.m3u8",
-  "m-estrenos": "http://190.93.224.43/HBO-XTREME/index.m3u8",
-  "m-accion": "http://190.93.224.43/HBO-2/index.m3u8",
-  "m-comedia": "http://190.93.224.43/HBO-FAMILY/index.m3u8",
-  "m-drama": "http://190.93.224.43/HBO-SIGNATURE/index.m3u8",
-  "m-clasicos": "http://190.93.224.43/STUDIO-UNIVERSAL/index.m3u8",
-  "m-suspense": "http://190.93.224.43/HBO-PLUS/index.m3u8",
-  paramount: "http://190.93.224.43/SPACE/index.m3u8",
-  "paramount-network": "http://190.93.224.43/SPACE/index.m3u8",
+  "discovery-hh": "http://45.184.109.10/live/69393EAE6ADBC65A68F942022362A202/39.m3u8",
   "adult-swim": [
     "http://181.78.8.199:8000/play/a0ah/index.m3u8",
     "http://181.209.80.115:8000/hls/adult_swim_hd/index.m3u8",
@@ -407,7 +381,9 @@ export function generateM3U(filterGroup, baseUrl, apiKey, forceDirect = false) {
     );
 
     let streamUrl;
-    if (ch.slug && !forceDirect) {
+    if (ch.directPreferred && ch.directUrl) {
+      streamUrl = ch.directUrl;
+    } else if (ch.slug && !forceDirect) {
       streamUrl = `${baseUrl}/live.m3u8?slug=${ch.slug}&key=${apiKey}`;
     } else {
       streamUrl = ch.directUrl || `${baseUrl}/live.m3u8?slug=${ch.slug}&key=${apiKey}`;
@@ -427,9 +403,8 @@ const tokenCache = new Map();
 const TOKEN_CACHE_TTL = 10 * 60 * 1000; // 10 minutos
 
 const manifestCache = new Map();
-const MANIFEST_CACHE_TTL = 1500; // 1.5 segundos
+const MANIFEST_CACHE_TTL = 500;
 const instreamRequests = new Map();
-const INSTREAM_STALE_TTL = 30000; // 30 segundos
 
 function proxySegmentUrl(segmentUrl, referer, slug, offset, proxyBaseUrl, apiKey) {
   if (!proxyBaseUrl) return segmentUrl;
@@ -444,46 +419,30 @@ function proxySegmentUrl(segmentUrl, referer, slug, offset, proxyBaseUrl, apiKey
 
 export async function resolveInstreamM3U8(streamId, proxyBaseUrl, apiKey) {
   const normStreamId = String(streamId).toUpperCase().trim();
+  const cacheKey = `${normStreamId}:${proxyBaseUrl || "raw"}:${proxyBaseUrl ? apiKey || API_KEY_DEFAULT : ""}`;
   const now = Date.now();
 
-  const cachedManifest = manifestCache.get(normStreamId);
+  const cachedManifest = manifestCache.get(cacheKey);
   const cacheAge = cachedManifest ? now - cachedManifest.time : Infinity;
   if (cachedManifest && cacheAge < MANIFEST_CACHE_TTL && cachedManifest.content) {
     return cachedManifest.content;
   }
 
   // Request deduplication: merge simultaneous requests for the same channel
-  let request = instreamRequests.get(normStreamId);
+  let request = instreamRequests.get(cacheKey);
   if (!request) {
-    request = buildInstreamHls(normStreamId, proxyBaseUrl, apiKey);
-    instreamRequests.set(normStreamId, request);
+    request = buildInstreamHls(normStreamId, proxyBaseUrl, apiKey, cacheKey);
+    instreamRequests.set(cacheKey, request);
     request.then(
-      () => instreamRequests.delete(normStreamId),
-      () => instreamRequests.delete(normStreamId),
+      () => instreamRequests.delete(cacheKey),
+      () => instreamRequests.delete(cacheKey),
     );
   }
 
-  // On Vercel, serve stale live manifest immediately (<5ms) and refresh in background.
-  // This eliminates TV timeout errors (PLAYER_ERROR_CONNECTION_FAILED).
-  if (process.env.VERCEL && cachedManifest?.content && cacheAge < INSTREAM_STALE_TTL) {
-    waitUntil(request.catch((err) => {
-      console.error(`[Instream background refresh] ${normStreamId}:`, err.message);
-    }));
-    return cachedManifest.content;
-  }
-
-  try {
-    return await request;
-  } catch (err) {
-    if (cachedManifest?.content && cacheAge < INSTREAM_STALE_TTL * 2) {
-      console.warn(`[Instream fallback to stale] ${normStreamId}: ${err.message}`);
-      return cachedManifest.content;
-    }
-    throw err;
-  }
+  return request;
 }
 
-async function buildInstreamHls(normStreamId, proxyBaseUrl, apiKey) {
+async function buildInstreamHls(normStreamId, proxyBaseUrl, apiKey, cacheKey) {
   const now = Date.now();
 
   // Tier 1: Check token cache or scrape fresh URLs
@@ -611,7 +570,7 @@ async function buildInstreamHls(normStreamId, proxyBaseUrl, apiKey) {
   }
 
   const optimizedM3U8 = outputLines.join("\n");
-  manifestCache.set(normStreamId, { content: optimizedM3U8, time: now });
+  manifestCache.set(cacheKey, { content: optimizedM3U8, time: Date.now() });
   return optimizedM3U8;
 }
 
@@ -622,7 +581,6 @@ async function buildInstreamHls(normStreamId, proxyBaseUrl, apiKey) {
 // retried through the master immediately.
 const hlsVariantCache = new Map();
 const hlsRequests = new Map();
-const HLS_STALE_TTL = 15000;
 
 async function fetchHlsText(url) {
   const response = await fetch(url, {
@@ -633,7 +591,7 @@ async function fetchHlsText(url) {
   if (!response.ok) throw new Error(`Stream upstream retornó HTTP ${response.status}`);
   const text = await response.text();
   if (!text.startsWith("#EXTM3U")) throw new Error("Stream upstream no devolvió M3U8");
-  return { text, activeUrl: response.url };
+  return { text, activeUrl: response.url || url };
 }
 
 async function loadDirectHls(m3u8Url, streamKey) {
@@ -692,25 +650,26 @@ export async function resolveHlsStream(m3u8Url, streamKey) {
     );
   }
 
-  // On Vercel, return a recent live window immediately and refresh it after
-  // the response. This prevents a slow upstream poll from delaying the player.
-  if (process.env.VERCEL && cached?.content && cacheAge < HLS_STALE_TTL) {
-    waitUntil(request.catch((err) => {
-      console.error(`[HLS background refresh] ${streamKey}:`, err.message);
-    }));
-    return cached.content;
-  }
-
-  try {
-    return await request;
-  } catch (err) {
-    if (cached?.content && cacheAge < HLS_STALE_TTL) return cached.content;
-    throw err;
-  }
+  return request;
 }
 
 async function buildDirectHls(m3u8Url, streamKey) {
   const { text, activeUrl } = await loadDirectHls(m3u8Url, streamKey);
+
+  // These tags carry state across fragments. Preserve the original window and
+  // tag order instead of dropping keys, initialization maps or discontinuities.
+  // Rewriting only URI values keeps signed and relative resource URLs valid.
+  if (/#EXT-X-(?:KEY|MAP|BYTERANGE|DISCONTINUITY|ENDLIST|GAP|PART|PRELOAD-HINT)(?::|\s|$)/m.test(text)) {
+    const content = text.split("\n").map((line) => {
+      const value = line.trim();
+      if (!value || value.startsWith("#EXT-X-START:")) return "";
+      if (!value.startsWith("#")) return new URL(value, activeUrl).href;
+      return value.replace(/URI="([^"]+)"/g, (_, uri) => `URI="${new URL(uri, activeUrl).href}"`);
+    }).filter(Boolean).join("\n");
+    if (!/#EXTINF:/.test(content)) throw new Error("Playlist HLS sin fragmentos");
+    manifestCache.set(streamKey, { content, time: Date.now() });
+    return content;
+  }
 
   // Parse upstream media sequence and target duration
   const lines = text.split("\n");
@@ -718,7 +677,6 @@ async function buildDirectHls(m3u8Url, streamKey) {
   const origSeq = seqMatch ? parseInt(seqMatch[1], 10) : 0;
   const targetDurMatch = text.match(/#EXT-X-TARGETDURATION:(\d+)/);
   const targetDur = targetDurMatch ? targetDurMatch[1] : "3";
-  const numDur = parseInt(targetDur, 10) || 3;
 
   const rawSegments = [];
   let currentInf = null;
@@ -742,14 +700,16 @@ async function buildDirectHls(m3u8Url, streamKey) {
   // preventing buffer stalls and pause-loop cycles.
   const completedSegments = rawSegments.length > 2 ? rawSegments.slice(0, -1) : rawSegments;
 
-  // Keep last 3 to 4 completed segments (~9-12s buffer for instant decoding)
-  const KEEP_COUNT = numDur <= 4 ? 4 : 3;
+  // Preserve six completed segments so clients have room to absorb jitter.
+  const KEEP_COUNT = 6;
   const keptSegments = completedSegments.length > KEEP_COUNT
     ? completedSegments.slice(-KEEP_COUNT)
     : completedSegments;
 
   // Stateless media sequence: 100% deterministic and synchronized across all Vercel Lambdas
-  const droppedCount = rawSegments.length - keptSegments.length;
+  // Only segments omitted from the BEGINNING increment the sequence. Excluding
+  // an unfinished last fragment must not renumber the retained fragments.
+  const droppedCount = completedSegments.length - keptSegments.length;
   const newSeq = origSeq + droppedCount;
 
   const outputLines = [
@@ -773,7 +733,7 @@ export async function resolveHlsStreamWithFallback(sourceUrls, streamKey) {
   const errors = [];
   for (const [index, sourceUrl] of sourceUrls.entries()) {
     const sourceKey = index === 0 ? streamKey : `${streamKey}:backup-${index}`;
-    const needsWarmup = index === 0 && (streamKey === "adult-swim" || streamKey === "adultswim");
+    const needsWarmup = sourceUrl.includes("/hls/adult_swim_hd/");
     const attempts = needsWarmup ? 6 : 1;
 
     for (let attempt = 0; attempt < attempts; attempt += 1) {
@@ -1130,6 +1090,8 @@ export async function fetchLiveStreamM3U8(
 ) {
   if (!targetSlug) throw new Error("Falta slug de canal");
   const cleanSlug = targetSlug.toLowerCase().trim();
+  const unavailable = CHANNELS.find((channel) => channel.slug === cleanSlug && channel.unavailableReason);
+  if (unavailable) throw new Error(unavailable.unavailableReason);
 
   // 1. Direct HLS stream (Astra ring-buffered dynamic sliding window & local fiber)
   // Zero IP locks, zero tokens, works seamlessly on Smart TVs without 403 Forbidden!
@@ -1183,14 +1145,7 @@ export async function fetchLiveStreamM3U8(
     }
   }
 
-  // 5. Emergency sports fallback: If it's a sports channel, route to Astra live sports feeds rather than failing with tvplusgratis
-  if (["dsports", "directv", "laliga", "dazn", "tyc", "tnt", "espn", "win", "fox"].some((s) => cleanSlug.includes(s))) {
-    try {
-      return await resolveHlsStream("http://45.185.163.75:8000/play/a0hf/index.m3u8", cleanSlug);
-    } catch (_) {}
-  }
-
-  // 6. Fallback to tvplusgratis handshake if exists
+  // Do not substitute another sports channel when a requested signal fails.
   return fetchTvPlusGratisM3U8(cleanSlug, clientIp);
 }
 

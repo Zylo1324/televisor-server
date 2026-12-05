@@ -7,7 +7,7 @@ export default function handler(req, res) {
 
   const baseUrl = getBaseUrl(req);
   const apiKey = process.env.API_KEY || "televisor2024";
-  const m3u = generateM3U("Peru", baseUrl, apiKey);
+  const m3u = generateM3U("Nacionales (Chiclayo)", baseUrl, apiKey);
 
   res.setHeader("Content-Type", "application/x-mpegurl; charset=utf-8");
   res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");

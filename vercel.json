@@ -2,6 +2,9 @@
   "version": 2,
   "functions": {
     "api/live.js": { "regions": ["gru1"], "maxDuration": 30 },
+    "api/lista.js": { "regions": ["gru1"] },
+    "api/deportes.js": { "regions": ["gru1"] },
+    "api/peru.js": { "regions": ["gru1"] },
     "api/logo.js": { "includeFiles": "logos/**" }
   },
   "rewrites": [

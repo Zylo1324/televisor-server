@@ -30,20 +30,13 @@ export default async function handler(req, res) {
     );
     res.setHeader("Content-Type", "application/vnd.apple.mpegurl; charset=utf-8");
     res.setHeader("Access-Control-Allow-Origin", "*");
-    const cleanTarget = target.toLowerCase().trim();
-    if (cleanTarget === "adult-swim" || cleanTarget === "adultswim") {
-      // This upstream advances every ~2 seconds. Serving a stale manifest makes
-      // players exhaust their buffer and pause before the CDN refresh catches up.
-      res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0");
-      res.setHeader("CDN-Cache-Control", "no-store");
-      res.setHeader("Vercel-CDN-Cache-Control", "no-store");
-      res.setHeader("Pragma", "no-cache");
-      res.setHeader("Expires", "0");
-    } else {
-      // Edge caching: serves in ~20ms from nearest CDN POP for instant playback (<1s)
-      res.setHeader("Cache-Control", "public, max-age=1");
-      res.setHeader("Vercel-CDN-Cache-Control", "public, s-maxage=2, stale-while-revalidate=4");
-    }
+    // Media playlists must follow the live edge. CDN and function-level stale
+    // windows accumulate and can outlive the upstream's segment retention.
+    res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0");
+    res.setHeader("CDN-Cache-Control", "no-store");
+    res.setHeader("Vercel-CDN-Cache-Control", "no-store");
+    res.setHeader("Pragma", "no-cache");
+    res.setHeader("Expires", "0");
     res.status(200).send(m3u8Content);
   } catch (err) {
     res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");

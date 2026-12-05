@@ -10,7 +10,27 @@ pinned: false
 
 # Televisor Server 📺
 
-Servidor cloud auto-actualizable para streaming de TV en vivo. Desplegado en Hugging Face Spaces (gratis 24/7, sin tarjeta).
+Servidor de listas M3U y resolución HLS, desplegado en Vercel.
+
+Producción: `https://televisor-server.vercel.app`.
+
+## Auditoría reproducible
+
+Requiere Python 3, curl y ffprobe. Comprueba cada manifiesto, descarga un
+fragmento completo, identifica resolución y pistas de audio, vuelve a consultar
+la señal para comprobar su avance y valida el PNG de cada canal.
+
+```sh
+python3 scripts/audit-streams.py \
+  --url 'https://televisor-server.vercel.app/lista.m3u?key=TU_API_KEY' \
+  --output /tmp/televisor-audit --workers 6 --timeout 10
+```
+
+Produce un informe HTML y datos JSON. Los tiempos pertenecen al punto de
+medición; el tiempo de respuesta HTTP no equivale al tiempo hasta la primera
+imagen. Una muestra de video activa no garantiza disponibilidad futura ni la
+identidad de un canal de eventos. Las entradas sin fuente verificada se
+conservan identificadas y no se sustituyen por otra programación.
 
 ## Rutas disponibles
 

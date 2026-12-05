@@ -174,3 +174,57 @@ test("the main playlist gives every channel a same-origin PNG logo", () => {
     )));
   }
 });
+
+test("dropping an unfinished last fragment does not renumber retained fragments", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => new Response(mediaPlaylist(810, 4));
+  try {
+    const result = await resolveHlsStream("https://sequence.example/live.m3u8", "sequence-tail-regression");
+    assert.match(result, /#EXT-X-MEDIA-SEQUENCE:810\n/);
+    assert.match(result, /segment-810\.ts/);
+    assert.doesNotMatch(result, /segment-813\.ts/);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("HLS resource keys and discontinuities survive rewriting", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => new Response([
+    "#EXTM3U", "#EXT-X-TARGETDURATION:3", "#EXT-X-MEDIA-SEQUENCE:32",
+    '#EXT-X-KEY:METHOD=AES-128,URI="../key.bin"',
+    '#EXT-X-MAP:URI="init.mp4"', "#EXT-X-DISCONTINUITY-SEQUENCE:2",
+    "#EXT-X-START:TIME-OFFSET=-4.0", "#EXT-X-DISCONTINUITY", "#EXTINF:3,", "seg32.ts",
+  ].join("\n"));
+  try {
+    const result = await resolveHlsStream("https://tags.example/live/index.m3u8", "stateful-tags-regression");
+    assert.match(result, /URI="https:\/\/tags.example\/key.bin"/);
+    assert.match(result, /URI="https:\/\/tags.example\/live\/init.mp4"/);
+    assert.match(result, /#EXT-X-DISCONTINUITY-SEQUENCE:2/);
+    assert.match(result, /#EXT-X-DISCONTINUITY\n#EXTINF/);
+    assert.doesNotMatch(result, /#EXT-X-START:/);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("an upstream outage fails rather than returning an expired live window", async () => {
+  const originalFetch = globalThis.fetch;
+  const originalNow = Date.now;
+  let now = 1000;
+  Date.now = () => now;
+  globalThis.fetch = async () => new Response(mediaPlaylist(900));
+  try {
+    await resolveHlsStream("https://outage.example/live.m3u8", "stale-outage-regression");
+    now = 5000;
+    globalThis.fetch = async () => new Response("offline", { status: 503 });
+    await assert.rejects(resolveHlsStream("https://outage.example/live.m3u8", "stale-outage-regression"), /HTTP 503/);
+  } finally {
+    globalThis.fetch = originalFetch;
+    Date.now = originalNow;
+  }
+});
+
+test("every channel has a unique dial number", () => {
+  assert.equal(new Set(CHANNELS.map((channel) => channel.chno)).size, CHANNELS.length);
+});

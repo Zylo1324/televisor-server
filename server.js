@@ -7,6 +7,7 @@ import liveHandler from "./api/live.js";
 import pirlotvHandler from "./api/pirlotv.js";
 import streamHandler from "./api/stream.js";
 import healthHandler from "./api/health.js";
+import logoHandler from "./api/logo.js";
 
 const PORT = process.env.PORT || 10002;
 
@@ -18,6 +19,10 @@ const server = http.createServer(async (req, res) => {
   };
   res.send = (body) => {
     res.end(body);
+  };
+  res.json = (body) => {
+    res.setHeader("Content-Type", "application/json");
+    res.end(JSON.stringify(body));
   };
   res.redirect = (status, url) => {
     res.writeHead(status, { Location: url });
@@ -45,8 +50,13 @@ const server = http.createServer(async (req, res) => {
   if (pathname === "/eventos.m3u" || pathname === "/api/eventos") {
     return eventosHandler(req, res);
   }
-  if (pathname === "/live.m3u8" || pathname === "/api/live") {
+  if (pathname === "/live.m3u8" || pathname === "/api/live" || pathname === "/segment.ts") {
     return liveHandler(req, res);
+  }
+  const logoMatch = pathname.match(/^\/logos\/(\d{1,3})\.png$/);
+  if (logoMatch) {
+    req.url = `/api/logo?chno=${logoMatch[1]}`;
+    return logoHandler(req, res);
   }
   if (pathname === "/stream.m3u8" || pathname === "/api/stream") {
     return streamHandler(req, res);

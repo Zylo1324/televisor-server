@@ -12,6 +12,10 @@ export default function handler(req, res) {
   const m3u = generateM3U(null, baseUrl, apiKey, forceDirect);
 
   res.setHeader("Content-Type", "application/x-mpegurl; charset=utf-8");
-  res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
+  // The catalog changes on deployment, not at the live segment cadence. CDN
+  // caching avoids a function cold start when the TV refreshes its channel list.
+  res.setHeader("Cache-Control", "private, max-age=0, must-revalidate");
+  res.setHeader("Vercel-CDN-Cache-Control", "public, s-maxage=60");
+  res.setHeader("Access-Control-Allow-Origin", "*");
   res.status(200).send(m3u);
 }
